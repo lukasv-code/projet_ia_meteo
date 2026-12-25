@@ -1,0 +1,361 @@
+<!-- //interface frontend entièrement générée par IA -->
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeteoScore — IA & Météo</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: linear-gradient(135deg, #0f172a, #172554);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 640px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+      }
+      header p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 1rem;
+        margin-bottom: 20px;
+        cursor: pointer;
+      }
+
+      .activities {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+
+      .activity-btn {
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .activity-btn:hover {
+        border-color: var(--accent);
+      }
+      .activity-btn.active {
+        background: rgba(56, 189, 248, 0.15);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .predict-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+      }
+
+      .predict-btn:hover {
+        opacity: 0.9;
+      }
+      .predict-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .result {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        display: none;
+      }
+
+      .score-box {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .score-value {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .score-label {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 6px;
+      }
+
+      .bar-bg {
+        width: 100%;
+        height: 12px;
+        background: var(--bg);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 14px;
+      }
+
+      .bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        transition:
+          width 0.5s ease,
+          background-color 0.3s ease;
+      }
+
+      .weather-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .weather-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .weather-item span {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .weather-item strong {
+        font-size: 0.95rem;
+      }
+
+      .error {
+        margin-top: 16px;
+        color: #f87171;
+        text-align: center;
+        font-size: 0.9rem;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🌦️ MeteoScore</h1>
+        <p>Score d'activité (0–100) prédit en temps réel par IA</p>
+      </header>
+
+      <label for="city-select">Ville</label>
+      <select id="city-select">
+        <option value="">Chargement des villes...</option>
+      </select>
+
+      <label>Activité</label>
+      <div class="activities" id="activities">
+        <button
+          type="button"
+          class="activity-btn active"
+          data-activity="running"
+        >
+          🏃 Course à pied
+        </button>
+        <button type="button" class="activity-btn" data-activity="cycling">
+          🚴 Vélo
+        </button>
+        <button type="button" class="activity-btn" data-activity="bbq">
+          🔥 Barbecue
+        </button>
+        <button type="button" class="activity-btn" data-activity="astronomy">
+          🔭 Astronomie
+        </button>
+      </div>
+
+      <button id="predict-btn" class="predict-btn">Calculer le score</button>
+      <p id="error-msg" class="error"></p>
+
+      <div id="result" class="result">
+        <div class="score-box">
+          <div id="score-value" class="score-value">--</div>
+          <div id="score-label" class="score-label">Score sur 100</div>
+          <div class="bar-bg">
+            <div id="bar-fill" class="bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="weather-grid" id="weather-grid"></div>
+      </div>
+    </div>
+
+    <script>
+      // En local : FastAPI tourne sur 127.0.0.1:8000
+      // Plus tard, remplace cette URL par celle de ton API déployée (Render / Railway)
+      const API_BASE_URL = "http://127.0.0.1:8000";
+
+      const citySelect = document.getElementById("city-select");
+      const predictBtn = document.getElementById("predict-btn");
+      const errorMsg = document.getElementById("error-msg");
+      const resultDiv = document.getElementById("result");
+      const scoreValue = document.getElementById("score-value");
+      const scoreLabel = document.getElementById("score-label");
+      const barFill = document.getElementById("bar-fill");
+      const weatherGrid = document.getElementById("weather-grid");
+
+      let selectedActivity = "running";
+
+      // Gestion des boutons d'activité
+      document.querySelectorAll(".activity-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".activity-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedActivity = btn.dataset.activity;
+        });
+      });
+
+      // Chargement des villes depuis /cities
+      async function loadCities() {
+        try {
+          const res = await fetch(`${API_BASE_URL}/cities`);
+          if (!res.ok) throw new Error("Impossible de charger les villes.");
+          const cities = await res.json();
+          citySelect.innerHTML = cities
+            .map((c) => `<option value="${c.name}">${c.name}</option>`)
+            .join("");
+        } catch (err) {
+          citySelect.innerHTML = `<option value="">Erreur de connexion à l'API</option>`;
+          showError(
+            "Vérifie que ton serveur FastAPI tourne bien (uvicorn main:app --reload).",
+          );
+        }
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.display = "block";
+      }
+
+      function getScoreColor(score) {
+        if (score >= 75) return "#22c55e"; // Vert
+        if (score >= 50) return "#f59e0b"; // Orange
+        return "#ef4444"; // Rouge
+      }
+
+      // Appel à /predict
+      predictBtn.addEventListener("click", async () => {
+        const city = citySelect.value;
+        if (!city) return;
+
+        errorMsg.style.display = "none";
+        predictBtn.disabled = true;
+        predictBtn.textContent = "Calcul en cours...";
+
+        try {
+          const res = await fetch(
+            `${API_BASE_URL}/predict?city=${encodeURIComponent(city)}&activity=${encodeURIComponent(selectedActivity)}`,
+          );
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.detail || "Erreur lors de la prédiction.");
+          }
+
+          const data = await res.json();
+          const color = getScoreColor(data.score);
+
+          scoreValue.textContent = `${data.score} / 100`;
+          scoreValue.style.color = color;
+          scoreLabel.textContent = `${data.city} — modèle ${data.model_used}`;
+          barFill.style.width = `${data.score}%`;
+          barFill.style.backgroundColor = color;
+
+          const w = data.weather;
+          weatherGrid.innerHTML = `
+          <div class="weather-item"><span>Température</span><strong>${w.temperature_2m} °C</strong></div>
+          <div class="weather-item"><span>Humidité</span><strong>${w.relative_humidity_2m} %</strong></div>
+          <div class="weather-item"><span>Vent</span><strong>${w.wind_speed_10m} km/h</strong></div>
+          <div class="weather-item"><span>Pluie</span><strong>${w.precipitation} mm</strong></div>
+          <div class="weather-item"><span>Nuages</span><strong>${w.cloud_cover} %</strong></div>
+          <div class="weather-item"><span>Pression</span><strong>${w.surface_pressure} hPa</strong></div>
+        `;
+
+          resultDiv.style.display = "block";
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          predictBtn.disabled = false;
+          predictBtn.textContent = "Calculer le score";
+        }
+      });
+
+      loadCities();
+    </script>
+  </body>
+</html>
