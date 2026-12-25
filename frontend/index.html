@@ -218,6 +218,40 @@
         <option value="">Chargement des villes...</option>
       </select>
 
+      <div
+        style="display: flex; gap: 8px; margin-top: -12px; margin-bottom: 20px"
+      >
+        <input
+          type="text"
+          id="new-city-input"
+          placeholder="Ajouter une ville (ex: Tokyo, Bordeaux...)"
+          style="
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.9rem;
+          "
+        />
+        <button
+          type="button"
+          id="add-city-btn"
+          style="
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
+          "
+        >
+          + Ajouter
+        </button>
+      </div>
+
       <label>Activité</label>
       <div class="activities" id="activities">
         <button
@@ -297,6 +331,39 @@
           );
         }
       }
+
+      const newCityInput = document.getElementById("new-city-input");
+      const addCityBtn = document.getElementById("add-city-btn");
+
+      addCityBtn.addEventListener("click", async () => {
+        const name = newCityInput.value.trim();
+        if (!name) return;
+
+        errorMsg.style.display = "none";
+        addCityBtn.disabled = true;
+        addCityBtn.textContent = "...";
+
+        try {
+          const res = await fetch(
+            `${API_BASE_URL}/cities?name=${encodeURIComponent(name)}`,
+            {
+              method: "POST",
+            },
+          );
+          const data = await res.json();
+          if (!res.ok)
+            throw new Error(data.detail || "Impossible d'ajouter cette ville.");
+
+          await loadCities();
+          citySelect.value = data.name;
+          newCityInput.value = "";
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          addCityBtn.disabled = false;
+          addCityBtn.textContent = "+ Ajouter";
+        }
+      });
 
       function showError(msg) {
         errorMsg.textContent = msg;

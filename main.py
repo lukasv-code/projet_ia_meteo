@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+import requests
 
 from ingest_weath import get_connection, refresh_city_if_needed
 
@@ -57,6 +58,71 @@ def list_cities():
             }
             for r in rows
         ]
+    finally:
+        conn.close()
+
+@app.post("/cities")
+def add_city(name: str = Query(..., description="Nom de la ville à ajouter")):
+    """Recherche une ville via Open-Meteo Geocoding et l'ajoute dans Supabase."""
+    nom_recherche = name.strip()
+    if len(nom_recherche) < 2:
+        raise HTTPException(status_code=400, detail="Nom de ville trop court.")
+
+    # 1. Géocodage gratuit via Open-Meteo
+    geo_res = requests.get(
+        "https://geocoding-api.open-meteo.com/v1/search",
+        params={"name": nom_recherche, "count": 1, "language": "fr", "format": "json"},
+        timeout=10,
+    )
+    geo_data = geo_res.json()
+
+    if not geo_data.get("results"):
+        raise HTTPException(status_code=404, detail=f"Ville '{nom_recherche}' introuvable.")
+
+    result = geo_data["results"][0]
+    city_name = result["name"]
+    country = result.get("country", "Inconnu")
+    lat = float(result["latitude"])
+    lon = float(result["longitude"])
+
+    # 2. Insertion dans Supabase (évite les doublons)
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, country, latitude, longitude FROM cities WHERE LOWER(name) = LOWER(%s) LIMIT 1;",
+                (city_name,),
+            )
+            existing = cur.fetchone()
+            if existing:
+                return {
+                    "id": existing[0],
+                    "name": existing[1],
+                    "country": existing[2],
+                    "latitude": float(existing[3]),
+                    "longitude": float(existing[4]),
+                    "already_exists": True,
+                }
+
+            cur.execute(
+                """
+                INSERT INTO cities (name, country, latitude, longitude)
+                VALUES (%s, %s, %s, %s)
+                RETURNING id, name, country, latitude, longitude;
+                """,
+                (city_name, country, lat, lon),
+            )
+            row = cur.fetchone()
+        conn.commit()
+
+        return {
+            "id": row[0],
+            "name": row[1],
+            "country": row[2],
+            "latitude": float(row[3]),
+            "longitude": float(row[4]),
+            "already_exists": False,
+        }
     finally:
         conn.close()
 
