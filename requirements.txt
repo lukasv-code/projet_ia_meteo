@@ -2,7 +2,7 @@ fastapi
 uvicorn
 pandas
 numpy
-scikit-learn
+scikit-learn==1.7.2
 xgboost
 joblib
 psycopg2-binary
